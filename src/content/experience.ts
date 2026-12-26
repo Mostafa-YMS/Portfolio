@@ -27,7 +27,14 @@ export const experiences: Experience[] = [
         verified: true,
       },
     ],
-    technologies: ["React", "Next.js", "TypeScript", "REST API Integration", "PHP Blade", "Shell Scripting"],
+    technologies: [
+      "React",
+      "Next.js",
+      "TypeScript",
+      "REST API Integration",
+      "PHP Blade",
+      "Shell Scripting",
+    ],
   },
   {
     id: "exp-pentavalue",

@@ -29,11 +29,6 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,
-  keywords: ["frontend engineer", "React", "Next.js", "TypeScript", "AI-powered web applications"],
-  robots: {
-    index: true,
-    follow: true,
-  },
   alternates: {
     canonical: "/",
   },
@@ -48,24 +43,23 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     title: siteConfig.title,
     description: siteConfig.description,
+    url: "/",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: siteConfig.title,
-    description: siteConfig.description,
-  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
   colorScheme: "dark",
   themeColor: "#08080c",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang={siteConfig.language} className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang={siteConfig.language}
+      data-scroll-behavior="smooth"
+      className={`${geistSans.variable} ${geistMono.variable}`}
+    >
       <body className="flex min-h-svh flex-col antialiased">
         <SkipLink />
         <SiteHeader />

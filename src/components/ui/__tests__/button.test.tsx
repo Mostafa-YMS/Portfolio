@@ -20,7 +20,7 @@ describe("Button", () => {
     const link = screen.getByRole("link", { name: "Projects" });
 
     expect(link).toHaveAttribute("href", "https://example.com/projects");
-    expect(link).toHaveClass("btn-shine");
+    expect(link).toHaveClass("bg-accent");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -36,7 +36,7 @@ describe("Button", () => {
     expect(screen.getByRole("link", { name: "Contact" })).toHaveClass(
       "custom-button",
       "custom-link",
-      "btn-shine",
+      "rounded-pill",
     );
   });
 });

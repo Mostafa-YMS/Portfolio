@@ -67,11 +67,12 @@ export type Experience = {
   technologies?: string[];
 };
 
-export type ProjectLink =
-  | { type: "live"; href: string; label?: string }
-  | { type: "repo"; href: string; label?: string }
-  | { type: "case-study"; href: string; label?: string }
-  | { type: "demo"; href: string; label?: string };
+/** Public links only. The case-study URL is derived from the project slug. */
+export type ProjectLink = {
+  type: "demo" | "repo";
+  href: string;
+  label?: string;
+};
 
 export type ProjectMedia = {
   type: "image";
@@ -80,6 +81,8 @@ export type ProjectMedia = {
   width?: number;
   height?: number;
 };
+
+export type ProjectCategory = "web-app" | "ai" | "editor" | "design-system" | "internal" | "other";
 
 export type Project = {
   id: string;
@@ -90,14 +93,12 @@ export type Project = {
   year?: number;
   role?: string;
   team?: string;
-  category?: "web-app" | "ai" | "editor" | "design-system" | "internal" | "other";
+  category: ProjectCategory;
   stack: string[];
   links: ProjectLink[];
   media?: ProjectMedia[];
   featured: boolean;
   confidential: boolean;
-  hasPublicRepo: boolean;
-  hasLiveDemo: boolean;
   highlights?: ExperienceHighlight[];
   challenge?: string;
   approach?: string;
@@ -122,6 +123,24 @@ export type Skill = {
   category: SkillCategory;
   proficiency?: "expert" | "proficient" | "familiar";
   featured: boolean;
+};
+
+export type SkillGroup = {
+  title: string;
+  description: string;
+  categories: SkillCategory[];
+};
+
+export type EngineeringHighlight = {
+  id: string;
+  title: string;
+  problem: string;
+  constraints?: string[];
+  approach: string;
+  tradeoffs?: string[];
+  outcome?: string;
+  technologies: string[];
+  verified: boolean;
 };
 
 export type Education = {

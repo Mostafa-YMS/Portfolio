@@ -1,45 +1,44 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { ProjectCard } from "../featured-projects";
-import type { Project } from "@/content/types";
 
-const mockProject: Project = {
+import type { Project } from "@/content";
+
+import { ProjectCard } from "../project-card";
+
+const project: Project = {
   id: "test-1",
   slug: "test-project",
   title: "Test Project",
   shortDescription: "A test project description",
-  longDescription: undefined,
-  year: 2026,
-  role: "Frontend Developer",
-  team: "solo",
   category: "web-app",
   stack: ["React", "TypeScript"],
-  links: [{ type: "case-study", href: "/projects/test-project", label: "View case study" }],
-  media: [],
+  links: [],
   featured: true,
   confidential: false,
-  hasPublicRepo: false,
-  hasLiveDemo: false,
-  highlights: [],
-  challenge: undefined,
-  approach: undefined,
-  learnings: undefined,
   verified: true,
 };
 
 describe("ProjectCard", () => {
-  it("renders project title", () => {
-    render(<ProjectCard project={mockProject} />);
-    expect(screen.getByRole("heading", { name: /test project/i })).toBeInTheDocument();
+  it("links its title to the case study", () => {
+    render(<ProjectCard project={project} />);
+
+    expect(screen.getByRole("heading", { name: "Test Project" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Test Project" })).toHaveAttribute(
+      "href",
+      "/projects/test-project",
+    );
   });
 
-  it("renders category", () => {
-    render(<ProjectCard project={mockProject} />);
-    expect(screen.getByText("Web App")).toBeInTheDocument();
+  it("shows the category and stack", () => {
+    render(<ProjectCard project={project} />);
+
+    expect(screen.getByText("Web app")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Technologies" })).toHaveTextContent("ReactTypeScript");
   });
 
-  it("renders case study link when available", () => {
-    render(<ProjectCard project={mockProject} />);
-    expect(screen.getByRole("link", { name: /view case study/i })).toBeInTheDocument();
+  it("marks confidential work as private", () => {
+    render(<ProjectCard project={{ ...project, confidential: true }} />);
+
+    expect(screen.getByText("Web app, private work")).toBeInTheDocument();
   });
 });

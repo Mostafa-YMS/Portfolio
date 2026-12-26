@@ -1,3 +1,5 @@
+import { profile } from "@/content";
+
 const fallbackUrl = "http://localhost:3000";
 const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
 
@@ -8,13 +10,12 @@ if (process.env.NODE_ENV === "production" && !configuredUrl) {
 }
 
 export const siteConfig = {
-  name: "Frontend Engineer",
-  title: "Frontend Engineer — React, Next.js & TypeScript",
+  name: profile.displayName,
+  title: `${profile.displayName} — Software Engineer | React, Next.js & AI`,
   description:
-    "Frontend engineer specializing in React, Next.js, TypeScript, and AI-powered web applications.",
-  url: configuredUrl || fallbackUrl,
+    "Software Engineer building modern web and AI products with React, Next.js, and TypeScript, with a focus on production interfaces and complex frontend workflows.",
   locale: "en_US",
   language: "en",
 } as const;
 
-export const siteUrl = new URL(siteConfig.url);
+export const siteUrl = new URL(configuredUrl || fallbackUrl);
