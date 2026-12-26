@@ -27,7 +27,7 @@ The portfolio demonstrates production frontend engineering work, including React
 
 ## Technology Stack
 
-- **Framework:** [Next.js](https://nextjs.org/) 16.4.2 (App Router, fully static)
+- **Framework:** [Next.js](https://nextjs.org/) 16.4.6 (App Router, fully static)
 - **Language:** [TypeScript](https://www.typescriptlang.org/) 5.9.3 (strict mode)
 - **UI:** [React](https://react.dev/) 19.3.0
 - **Styling:** [Tailwind CSS](https://tailwindcss.com/) 4.3.3
