@@ -1,255 +1,156 @@
+import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
-import { projects } from "@/content";
-import { cn } from "@/lib/cn";
-import { revealDelay } from "@/lib/tone";
-import type { Project } from "@/content/types";
+import { TagList } from "@/components/ui/tag-list";
+import { categoryLabels, type Project } from "@/content";
+import { getPublicLinks, getRelatedProjects } from "@/lib/projects";
 
-function isValidHref(href: string | undefined): href is string {
-  if (!href) return false;
-  if (href.startsWith("[PLACEHOLDER")) return false;
-  if (href.trim().length === 0) return false;
-  return true;
-}
+import { ProjectCard } from "./project-card";
+import { ProjectVisual } from "./project-visual";
 
-function isPlaceholderText(value: string | undefined): boolean {
-  if (!value) return true;
-  return value.startsWith("[PLACEHOLDER");
-}
+const linkLabels = { demo: "Live demo", repo: "Source code" } as const;
 
-function getCategoryLabel(category: Project["category"]): string {
-  switch (category) {
-    case "web-app":
-      return "Web App";
-    case "ai":
-      return "AI";
-    case "editor":
-      return "Editor";
-    case "design-system":
-      return "Design System";
-    case "internal":
-      return "Internal";
-    case "other":
-      return "Project";
-    default:
-      return "Project";
-  }
-}
-
-export function CaseStudyHeader({ project }: { project: Project }) {
-  const isDraft = isPlaceholderText(project.title) || project.verified === false;
+export function CaseStudy({ project }: { project: Project }) {
+  // The first image is already used as the cover.
+  const screenshots = project.media?.slice(1) ?? [];
 
   return (
-    <header className="flex flex-col gap-6" data-reveal>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="tone-chip text-micro rounded-pill px-2.5 py-1 font-mono uppercase">
-          {getCategoryLabel(project.category)}
-        </span>
-        {project.year ? (
-          <span className="tone-chip text-micro rounded-pill px-2.5 py-1 font-mono uppercase">
-            {project.year}
-          </span>
-        ) : null}
-        {project.confidential ? (
-          <span className="tone-chip text-micro rounded-pill px-2.5 py-1 font-mono uppercase">
-            Proprietary / Private
-          </span>
-        ) : null}
-        {isDraft ? (
-          <span className="tone-chip text-micro rounded-pill px-2.5 py-1 font-mono uppercase">
-            Draft
-          </span>
-        ) : null}
-      </div>
+    <article className="pt-10 pb-8 sm:pt-14">
+      <Container>
+        <CaseStudyHeader project={project} />
 
-      <div className="flex flex-col gap-4">
-        <h1 className="text-display text-balance">{project.title}</h1>
-        <p className="text-lede text-muted max-w-3xl text-pretty">
-          {!isPlaceholderText(project.shortDescription)
-            ? project.shortDescription
-            : "Project summary coming soon."}
-        </p>
-      </div>
+        <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[1fr_20rem] lg:gap-20">
+          <div className="flex max-w-3xl flex-col gap-12">
+            <TextBlock title="Overview">{project.longDescription}</TextBlock>
+            <TextBlock title="Challenge">{project.challenge}</TextBlock>
+            <TextBlock title="Approach">{project.approach}</TextBlock>
+            {project.highlights?.length ? (
+              <section>
+                <h2 className="text-title">What I contributed</h2>
+                <ul className="card divide-line mt-5 divide-y">
+                  {project.highlights.map(({ text }) => (
+                    <li key={text} className="px-6 py-4 text-pretty">
+                      {text}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+            <TextBlock title="What I learned">{project.learnings}</TextBlock>
+          </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Button asChild variant="secondary" size="sm">
-          <Link href="/#projects">← Back to projects</Link>
-        </Button>
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/#contact">Get in touch</Link>
-        </Button>
+          <CaseStudyDetails project={project} />
+        </div>
+
+        {screenshots.length > 0 ? (
+          <div className="mt-16 grid gap-6 sm:grid-cols-2">
+            {screenshots.map((media) => (
+              <Image
+                key={media.src}
+                src={media.src}
+                alt={media.alt}
+                width={media.width ?? 1200}
+                height={media.height ?? 800}
+                sizes="(min-width: 40rem) 50vw, 100vw"
+                className="card"
+              />
+            ))}
+          </div>
+        ) : null}
+      </Container>
+    </article>
+  );
+}
+
+function CaseStudyHeader({ project }: { project: Project }) {
+  return (
+    <header>
+      <Link href="/#projects" className="text-muted hover:text-ink text-link text-sm">
+        All projects
+      </Link>
+      <div className="mt-8 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <h1 className="text-4xl leading-[1.05] font-semibold tracking-tighter text-balance sm:text-5xl xl:text-6xl">
+            {project.title}
+          </h1>
+          <p className="text-lede text-muted mt-6 max-w-xl text-pretty">
+            {project.shortDescription}
+          </p>
+        </div>
+        <ProjectVisual
+          project={project}
+          sizes="(min-width: 64rem) 50vw, 100vw"
+          className="card overflow-hidden"
+        />
       </div>
     </header>
   );
 }
 
-export function CaseStudyMeta({ project }: { project: Project }) {
-  const hasRole = project.role && !isPlaceholderText(project.role);
-  const hasTeam = project.team && !isPlaceholderText(project.team);
-  const hasStack = project.stack.length > 0;
-
-  if (!hasRole && !hasTeam && !hasStack) {
-    return null;
-  }
+function TextBlock({ title, children }: { title: string; children: ReactNode }) {
+  if (!children) return null;
 
   return (
-    <Card variant="default" className="tone-blue card-hover" data-reveal>
-      <CardHeader>
-        <p className="section-eyebrow">Overview</p>
-        <CardTitle>Project details</CardTitle>
-      </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-2">
-        {hasRole ? (
-          <div>
-            <p className="text-sm font-medium">Role</p>
-            <p className="text-muted mt-1 text-sm">{project.role}</p>
-            <p className="text-caption text-subtle mt-1">
-              Distinguish personal contributions below where relevant.
-            </p>
-          </div>
-        ) : null}
-        {hasTeam ? (
-          <div>
-            <p className="text-sm font-medium">Team</p>
-            <p className="text-muted mt-1 text-sm">{project.team}</p>
-          </div>
-        ) : null}
-        {hasStack ? (
-          <div className="sm:col-span-2">
-            <p className="text-sm font-medium">Technologies</p>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {project.stack.map((tech) => (
-                <li key={tech} className="tone-chip rounded-pill px-2.5 py-1 text-xs">
-                  {tech}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-      </CardContent>
-    </Card>
-  );
-}
-
-export function CaseStudySection({
-  title,
-  children,
-  className,
-}: {
-  title: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <section className={cn("flex flex-col gap-4", className)} data-reveal>
-      <header className="flex flex-col gap-2">
-        <h2 className="section-title text-heading text-balance">{title}</h2>
-      </header>
-      <div className="text-body text-muted flex flex-col gap-4">{children}</div>
+    <section>
+      <h2 className="text-title">{title}</h2>
+      <p className="text-lede text-muted mt-4 text-pretty">{children}</p>
     </section>
   );
 }
 
-export function CaseStudyLinks({ project }: { project: Project }) {
-  const demoLink = project.links.find((link) => link.type === "demo" || link.type === "live");
-  const repoLink = project.links.find((link) => link.type === "repo");
-
-  const showDemo =
-    !project.confidential && project.hasLiveDemo && demoLink && isValidHref(demoLink.href);
-  const showRepo =
-    !project.confidential && project.hasPublicRepo && repoLink && isValidHref(repoLink.href);
-
-  if (!showDemo && !showRepo) {
-    return null;
-  }
+function CaseStudyDetails({ project }: { project: Project }) {
+  const facts = [
+    { label: "Role", value: project.role },
+    { label: "Team", value: project.team },
+    { label: "Year", value: project.year },
+    { label: "Type", value: categoryLabels[project.category] },
+    { label: "Access", value: project.confidential ? "Proprietary, not public" : undefined },
+  ].filter((fact) => fact.value !== undefined);
+  const links = getPublicLinks(project);
 
   return (
-    <Card variant="default" className="tone-blue card-hover" data-reveal>
-      <CardHeader>
-        <p className="section-eyebrow">Links</p>
-        <CardTitle>Explore</CardTitle>
-        <CardDescription>
-          Public links only. Private/proprietary resources are not exposed.
-        </CardDescription>
-      </CardHeader>
-      <CardFooter>
-        {showDemo && demoLink ? (
-          <Button asChild variant="primary" size="sm">
-            <a href={demoLink.href} target="_blank" rel="noopener noreferrer">
-              {demoLink.label || "Live demo"}
-            </a>
-          </Button>
-        ) : null}
-        {showRepo && repoLink ? (
-          <Button asChild variant="secondary" size="sm">
-            <a href={repoLink.href} target="_blank" rel="noopener noreferrer">
-              {repoLink.label || "Source code"}
-            </a>
-          </Button>
-        ) : null}
-      </CardFooter>
-    </Card>
+    <aside aria-label="Project details" className="card self-start p-6 lg:sticky lg:top-24">
+      <dl className="text-sm">
+        {facts.map(({ label, value }) => (
+          <div key={label} className="flex justify-between gap-6 border-b py-3 first:pt-0">
+            <dt className="text-subtle">{label}</dt>
+            <dd className="text-right font-medium">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <TagList items={project.stack} label="Technologies" className="pt-5" />
+      {links.length > 0 ? (
+        <div className="mt-6 flex flex-wrap gap-3">
+          {links.map(({ type, href, label }) => (
+            <Button key={href} asChild size="sm">
+              <a href={href} target="_blank" rel="noopener noreferrer">
+                {label ?? linkLabels[type]}
+              </a>
+            </Button>
+          ))}
+        </div>
+      ) : null}
+    </aside>
   );
 }
 
 export function RelatedProjects({ current }: { current: Project }) {
-  const related = projects
-    .filter((project) => project.id !== current.id && !isPlaceholderText(project.slug))
-    .slice(0, 3);
-
-  if (related.length === 0) {
-    return null;
-  }
+  const related = getRelatedProjects(current);
+  if (related.length === 0) return null;
 
   return (
-    <Section spacing="default">
-      <Container>
-        <div className="section-shell tone-blue flex flex-col gap-6">
-          <header className="flex flex-col gap-2" data-reveal>
-            <p className="section-eyebrow">Related</p>
-            <h2 className="section-title text-heading text-balance">More projects</h2>
-          </header>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((project, index) => (
-              <Card
-                key={project.id}
-                variant="default"
-                className="tone-blue card-hover"
-                data-reveal
-                style={revealDelay(index)}
-              >
-                <CardHeader>
-                  <p className="tone-chip text-micro rounded-pill w-fit px-2.5 py-1 font-mono uppercase">
-                    {getCategoryLabel(project.category)}
-                  </p>
-                  <CardTitle className="text-xl">{project.title}</CardTitle>
-                  <CardDescription>
-                    {!isPlaceholderText(project.shortDescription)
-                      ? project.shortDescription
-                      : "Project summary coming soon."}
-                  </CardDescription>
-                </CardHeader>
-                <CardFooter>
-                  <Button asChild variant="ghost" size="sm">
-                    <Link href={`/projects/${project.slug}`}>View case study</Link>
-                  </Button>
-                </CardFooter>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </Container>
+    <Section title="More projects">
+      <ul className="grid gap-6 lg:grid-cols-3">
+        {related.map((project) => (
+          <li key={project.id}>
+            <ProjectCard project={project} />
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }

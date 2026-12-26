@@ -12,12 +12,10 @@ export const projects: Project[] = [
     role: "Frontend engineering contributor",
     category: "editor",
     stack: ["React", "Next.js", "TypeScript", "Zustand", "React Query", "Drag-and-Drop"],
-    links: [{ type: "case-study", href: "/projects/presentation-editor", label: "View case study" }],
+    links: [],
     media: [],
     featured: true,
     confidential: true,
-    hasPublicRepo: false,
-    hasLiveDemo: false,
     highlights: [
       {
         text: "Implemented slide navigation and slide create, update, and delete workflows.",
@@ -41,7 +39,7 @@ export const projects: Project[] = [
     approach:
       "Contributed to the frontend workflows for slide navigation and CRUD, component CRUD, layout, and positioning. Optimistic updates were used for relevant slide operations to make the interface respond promptly while server-backed data changes were processed.",
     learnings:
-      "Interactive editing experiences require careful coordination between user actions, local UI state, and server-backed data. The implementation details and trade-offs should be discussed only at a level that does not expose proprietary product information.",
+      "Interactive editing experiences require careful coordination between user actions, local UI state, and server-backed data.",
     verified: true,
   },
   {
@@ -55,18 +53,10 @@ export const projects: Project[] = [
     role: "Frontend engineering contributor",
     category: "ai",
     stack: ["React", "Next.js", "TypeScript", "React Query", "Zustand", "Server-Sent Events"],
-    links: [
-      {
-        type: "case-study",
-        href: "/projects/ai-productivity-platform",
-        label: "View case study",
-      },
-    ],
+    links: [],
     media: [],
     featured: true,
     confidential: true,
-    hasPublicRepo: false,
-    hasLiveDemo: false,
     highlights: [
       {
         text: "Worked on streaming AI chat interfaces and incremental response handling.",
@@ -86,7 +76,7 @@ export const projects: Project[] = [
     approach:
       "Contributed to the chat UI, streaming-response handling, and application workflows around API integration, state, authentication, and localization. Product-specific architecture and implementation details are intentionally omitted where they may be confidential.",
     learnings:
-      "Streaming interfaces require deliberate handling of incremental data, in-progress states, and user actions. The exact implementation and trade-offs should be described further only where they can be shared publicly.",
+      "Streaming interfaces require deliberate handling of incremental data, in-progress states, and user actions.",
     verified: true,
   },
   {
@@ -99,19 +89,19 @@ export const projects: Project[] = [
       "A sanitized overview of frontend engineering contributions across production web applications. The work has included modernizing React and Next.js interfaces, building reusable components, integrating APIs, implementing authentication and complex form workflows, and addressing rendering and internationalization issues. This entry is a high-level summary of related experience, not a claim that these activities belong to one single product.",
     role: "Frontend engineering contributor",
     category: "web-app",
-    stack: ["React", "Next.js", "TypeScript", "Material UI", "Tailwind CSS", "React Hook Form", "next-intl"],
-    links: [
-      {
-        type: "case-study",
-        href: "/projects/enterprise-frontend-engineering",
-        label: "View case study",
-      },
+    stack: [
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Material UI",
+      "Tailwind CSS",
+      "React Hook Form",
+      "next-intl",
     ],
+    links: [],
     media: [],
     featured: true,
     confidential: true,
-    hasPublicRepo: false,
-    hasLiveDemo: false,
     highlights: [
       {
         text: "Modernized and improved complex production web application interfaces.",
@@ -149,18 +139,10 @@ export const projects: Project[] = [
     role: "Frontend engineering contributor",
     category: "internal",
     stack: ["TypeScript", "Stencil", "Lerna"],
-    links: [
-      {
-        type: "case-study",
-        href: "/projects/rpa-management-interfaces",
-        label: "View case study",
-      },
-    ],
+    links: [],
     media: [],
     featured: false,
     confidential: true,
-    hasPublicRepo: false,
-    hasLiveDemo: false,
     highlights: [
       {
         text: "Contributed to integration-tab and list-service frontend interfaces.",

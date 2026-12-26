@@ -1,161 +1,84 @@
 # Design System
 
-This document defines the design tokens, primitives, and conventions used in this portfolio. Treat these as the source of truth for all new UI. Do not introduce a second styling system.
+The source of truth for how this site looks and moves. A live version of the tokens and primitives is at `/design-system` (noindex, not in the sitemap).
 
 ## Principles
 
-- **Dark-only theme**: A single refined dark palette is defined at the token level. The site does not ship a light mode.
-- **Engineering-focused**: Strong hierarchy, generous whitespace, a consistent brand accent across content sections, and purposeful motion.
-- **Accessible by default**: Meet WCAG AA for text, communicate meaning without relying on color alone, respect `prefers-reduced-motion`, and always provide visible focus states.
-- **Composable**: Prefer Server Components and small client islands. Primitives compose via props, not global overrides.
-- **Token-driven**: All colors, radii, shadows, and timing come from CSS custom properties in `src/app/globals.css`.
+- **One bold thing**: the hero's slide editor, which mirrors between English and Arabic. Everything around it stays quiet.
+- **Dark only, one hue**: a single blue accent on near-black surfaces. There is no light mode.
+- **Items look like items**: anything in a set (focus areas, skill groups, highlights) sits on a card, and tags are tinted, so neither reads as body text.
+- **Alternate sections**: pass `band` to every other `Section` so neighbours are separated by background, not only spacing.
+- **Hover means clickable**: only `.card-interactive` lifts. Never add hover effects to static cards, tags, or list rows.
+- **Server first**: only `EditorShowcase`, `NavLinks`, and `MobileMenu` are client components.
 
-## Tokens
+## Where styles live
 
-Tokens live in `src/app/globals.css` under `@theme` and `:root`. Access them via Tailwind color/shadow/radius utilities or `var(...)`.
+| File                      | Contents                                                    |
+| ------------------------- | ----------------------------------------------------------- |
+| `src/app/globals.css`     | Tokens, base styles, `.card`, `.tag`, `.text-link`          |
+| `src/styles/motion.css`   | All page motion, view transitions, reduced-motion overrides |
+| `src/styles/showcase.css` | The hero slide editor                                       |
 
-### Color
+Use Tailwind utilities with token names first. Add a class only when a pattern repeats or cannot be expressed as a utility.
 
-| Token              | Purpose                               | Value                    |
-| ------------------ | ------------------------------------- | ------------------------ |
-| `--canvas`         | Page background                       | `#08080c`                |
-| `--canvas-subtle`  | Subtle background regions             | `#0d0d13`                |
-| `--surface`        | Default cards/sections                | `#121218`                |
-| `--surface-raised` | Elevated surfaces/cards               | `#181820`                |
-| `--surface-inset`  | Inset/interactive surfaces            | `#0c0c11`                |
-| `--overlay`        | Modal/backdrop scrims                 | `rgba(5,5,7,0.65)`       |
-| `--ink`            | Primary text                          | `#f7f7fb`                |
-| `--ink-strong`     | Emphasized text/headings              | `#ffffff`                |
-| `--muted`          | Secondary/supporting text             | `#c4c4d0`                |
-| `--subtle`         | Tertiary/metadata text                | `#a2a2b2`                |
-| `--line`           | Hairline borders/dividers             | `rgba(247,247,251,0.12)` |
-| `--line-strong`    | Stronger borders/focus-adjacent rules | `rgba(247,247,251,0.22)` |
-| `--accent`         | Interactive accent                    | `#60a5fa`                |
-| `--accent-ink`     | Text on accent surfaces               | `#07101f`                |
-| `--accent-subtle`  | Accent tints/selection                | `rgba(96,165,250,0.20)`  |
-| `--success`        | Success states                        | `#4ade80`                |
-| `--warning`        | Warning states                        | `#fbbf24`                |
-| `--danger`         | Error states                          | `#f87171`                |
-| `--focus`          | Focus ring color                      | `#93c5fd`                |
-| `--glow`           | Ambient background glow               | `rgba(96,165,250,0.28)`  |
+## Color
 
-Tailwind color names (from `@theme inline`): `canvas`, `canvas-subtle`, `surface`, `surface-raised`, `surface-inset`, `overlay`, `ink`, `ink-strong`, `muted`, `subtle`, `line`, `line-strong`, `accent`, `accent-ink`, `accent-subtle`, `success`, `warning`, `danger`, `focus`, `glow`, `tone-blue`, `tone-blue-2`.
+| Token            | Use                                  |
+| ---------------- | ------------------------------------ |
+| `canvas`         | Page background                      |
+| `canvas-subtle`  | Footer, artwork background           |
+| `surface`        | Cards                                |
+| `surface-raised` | Menus, hover and current states      |
+| `ink`            | Primary text                         |
+| `muted`          | Body and secondary text              |
+| `subtle`         | Metadata                             |
+| `line`           | Default border color for all borders |
+| `line-strong`    | Emphasized borders                   |
+| `accent`         | Primary actions, markers, progress   |
+| `accent-soft`    | Accent text, focus outline           |
+| `accent-deep`    | Artwork and gradients only           |
+| `accent-ink`     | Text on `accent`                     |
 
-### Section tones
+## Type
 
-The portfolio uses a single blue brand tone. Add `tone-blue` to each `.section-shell` wrapper, including the hero. Gradients stay within the same hue by pairing `--tone-blue` with `--tone-blue-2`. Cards inherit the nearest `--section-accent`; do not add per-card accent tones.
+| Class          | Use                             |
+| -------------- | ------------------------------- |
+| `text-display` | The page's main name or title   |
+| `text-heading` | Section headings, the lead card |
+| `text-title`   | Items inside a section          |
+| `text-lede`    | Introductions and long copy     |
 
-The hero name uses the lighter same-hue gradient (`--ink-strong` → `--tone-blue` → `--tone-blue-2`) to anchor the page while staying within the single blue tone.
-
-| Tone class    | Value     | Used by                                      |
-| ------------- | --------- | -------------------------------------------- |
-| `tone-blue`   | `#60a5fa` | Hero, all content sections, case studies     |
-| `tone-blue-2` | `#93c5fd` | Gradient endpoint for accents and highlights |
-
-Tone-aware helpers: `.section-shell`, `.section-eyebrow`, `.section-title`, `.tone-chip`, `.focus-tile`, `.specialty-chip`, `.card-surface`, `.card-surface-raised`, `.card-hover`, `.highlight-item`, `.detail-item`, `.outcome-panel`, `.timeline-dot`.
-
-### Typography
-
-Fluid scales are defined in `@theme`. Use the utility classes below for consistency.
-
-| Token/class    | Size (fluid)                    | Weight | Tracking | Line height | Use                                 |
-| -------------- | ------------------------------- | ------ | -------- | ----------- | ----------------------------------- |
-| `text-display` | `clamp(3.25rem, 10vw, 8rem)`    | 600    | -0.055em | 0.92        | Hero titles, large statements       |
-| `text-heading` | `clamp(1.875rem, 4vw, 3rem)`    | 600    | -0.035em | 1.08        | Section titles, card titles         |
-| `text-lede`    | `clamp(1.125rem, 2vw, 1.25rem)` | 400    | -0.015em | 1.8         | Intro paragraphs, card descriptions |
-| `text-body`    | `1rem`                          | 400    | -0.01em  | 1.8         | Body text, lists                    |
-| `text-caption` | `0.875rem`                      | 400    | -0.01em  | 1.6         | Supporting text, metadata           |
-| `text-eyebrow` | `0.75rem`                       | 500    | 0.16em   | 1.4         | Overline labels                     |
-| `text-micro`   | `0.8125rem`                     | 500    | 0.14em   | 1.6         | Metadata, tags, tiny labels         |
-| `font-mono`    | —                               | —      | —        | —           | Labels, metadata, code snippets     |
-
-Utility helpers: `text-balance` (headings/hero), `text-pretty` (paragraphs).
-
-### Spacing & containers
-
-**Containers** (`src/components/ui/container.tsx`): `size` options are `narrow` (48rem), `default` (72rem), `wide` (88rem), `full`. Padding is responsive: `px-4 xs:px-5 sm:px-6 lg:px-8 xl:px-10`. Always center with `mx-auto w-full`.
-
-**Sections** (`src/components/ui/section.tsx`): `spacing` options are `compact` (`py-10 sm:py-14 lg:py-16`), `default` (`py-14 sm:py-20 lg:py-24`), `generous` (`py-20 sm:py-28 lg:py-36`), `hero` (`pt-16 pb-20 sm:pt-24 sm:pb-28 lg:pt-32 lg:pb-36`). Use `Section` with a `Container` inside it.
-
-### Radii, shadows, transitions
-
-| Token/utility     | Value                             | Use                                             |
-| ----------------- | --------------------------------- | ----------------------------------------------- |
-| `rounded-sm`      | 0.375rem                          | Subtle inputs, small elements                   |
-| `rounded-md`      | 0.5rem                            | Buttons/inputs in tight contexts                |
-| `rounded-lg`      | 0.75rem                           | Tags, list items                                |
-| `rounded-xl`      | 1rem                              | Medium cards/lists                              |
-| `rounded-2xl`     | 1.25rem                           | Primary cards, panels                           |
-| `rounded-pill`    | 9999px                            | Buttons, pills, badges                          |
-| `shadow-soft`     | `var(--shadow-soft)`              | Elevated surfaces, primary buttons              |
-| `shadow-elevated` | `var(--shadow-elevated)`          | Stronger elevation when needed                  |
-| `duration-fast`   | 150ms                             | Micro interactions                              |
-| `duration-medium` | 200ms                             | Default transitions (color, background, border) |
-| `duration-slow`   | 320ms                             | Larger motions (rare)                           |
-| `ease-out`        | `cubic-bezier(0.25,0.8,0.25,1)`   | Default easing                                  |
-| `ease-spring`     | `cubic-bezier(0.25,0.8,0.25,1.2)` | Subtle springy motion (use sparingly)           |
-
-### Motion
-
-Motion is CSS-first and progressive:
-
-- **Scroll reveal**: add `data-reveal` to a section header or card and optionally `style={revealDelay(index)}` for stagger. `RevealOnScroll` marks below-the-fold elements as pending after hydration and reveals them with `IntersectionObserver`. Content is visible without JavaScript.
-- **Ambient motion**: hero orbs, showcase drift, section eyebrow pulses, timeline pings, and the hero gradient use slow, low-amplitude keyframes. Avoid adding more than one continuous animation to a single element.
-- **Interaction motion**: cards lift and gain a tone glow on hover, chips nudge upward, buttons run a single shine sweep, and timeline dots pulse.
-- **Reduced motion**: the global `prefers-reduced-motion` block disables reveal animations, ambient loops, and transitions. Never gate content behind motion.
-- **Stagger**: use `revealDelay(index)` from `src/lib/tone.ts` with a 70ms step; keep groups under ~500ms total.
+An item inside a section must never be as large as the section's own heading; the lead project card is the one deliberate exception.
 
 ## Primitives
 
-All primitives are Server Components unless marked otherwise. Use them as-is and compose via props.
+- `Section`: page section with heading, description, and vertical rhythm. Pass `id` to make it a navigation target, and list it in `src/lib/navigation.ts`.
+- `Container`: page width and gutters.
+- `Button`: `primary`, `secondary` (default), `ghost`; sizes `sm`, `md`. Use `asChild` to style a link.
+- `TagList`: labelled list of short terms.
+- `ProjectVisual`: project cover image, or category artwork when no image can be published.
 
-### Button (`src/components/ui/button.tsx`)
+## Motion
 
-Variants: `primary`, `secondary`, `subtle`, `ghost`. Sizes: `sm`, `md`, `lg`. Defaults: `variant="secondary"`, `size="md"`.
+| Motion                          | Purpose                             |
+| ------------------------------- | ----------------------------------- |
+| Hero entrance, assistant stream | One load sequence, played once      |
+| Language toggle                 | Shows the layout mirroring          |
+| `.reveal` on project cards      | Brings in the main content          |
+| `.timeline-progress`            | Draws the career timeline on scroll |
+| `.scroll-progress`              | Reading progress in the header      |
+| `project-art` view transition   | Connects a card to its case study   |
 
-| Variant     | Style                                             | Use case                    |
-| ----------- | ------------------------------------------------- | --------------------------- |
-| `primary`   | Accent background, accent-ink text, soft shadow   | High-signal actions (CTA)   |
-| `secondary` | Surface background, hairline border, ink text     | Default actions             |
-| `subtle`    | Transparent background, muted text, hover surface | Low-emphasis actions        |
-| `ghost`     | Transparent background, muted text, subtle hover  | Inline/actions in dense UIs |
+Rules:
 
-Always provide a visible focus ring (`focus-visible:ring-focus`) and respect disabled state. Never rely on color alone to signal state (disabled uses opacity and `pointer-events-none`).
-
-### Card (`src/components/ui/card.tsx`)
-
-Variants: `default`, `raised`, `subtle`, `outline`. Padding: `compact` (`p-5 sm:p-6`), `default` (`p-6 sm:p-8`), `spacious` (`p-7 sm:p-10 lg:p-12`). Default: `variant="default"`, `padding="default"`.
-
-Subcomponents: `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`. `CardTitle` uses `text-heading`; `CardDescription` uses `text-lede` and `text-muted`.
-
-### SectionHeading (`src/components/ui/section-heading.tsx`)
-
-`SectionHeading`: `eyebrow`, `title`, `description`, `align="left"|"center"`. `PageHeading`: same but uses `text-display` for `title`. Use `font-mono text-micro uppercase` for eyebrow/micro labels.
-
-### Layout primitives
-
-Use `SkipLink` (`src/components/layout/skip-link.tsx`) at the top of `body`. Use `Container` and `Section` to maintain consistent rhythm.
+- No infinite animations.
+- Animate `opacity`, `transform`, `translate`, `scale`, and `rotate` only.
+- Scroll effects use CSS `animation-timeline` behind `@supports`. Unsupported browsers show the final state.
+- Motion goes inside `prefers-reduced-motion: no-preference`, so content is never hidden without it.
 
 ## Accessibility
 
-- **Contrast**: Semantic tokens are chosen to meet WCAG AA. Use `text-ink` for primary, `text-muted` for secondary, `text-subtle` for tertiary.
-- **Color independence**: Icons and text must not be the only way to convey status. Use text labels or patterns alongside color.
-- **Focus**: Global `:focus-visible` uses `var(--focus)`, offset, and rounded corners. Interactive primitives add `focus-visible:ring-2` and `ring-offset-canvas`.
-- **Motion**: `@media (prefers-reduced-motion: reduce)` disables smooth scroll, animations, and transitions. Keep motion durations small (`150-200ms`) and functional (hover/focus) rather than decorative looping.
-- **Keyboard**: All interactive elements are focusable and use semantic tags. Buttons use `<button>` (not `<div>`), links use `<a>`.
-- **Semantic structure**: One `h1` per page, logical heading hierarchy, landmarks (`main`, `header`, `footer`), `lang="en"`.
-- **Text size**: Fluid type scales, `-webkit-text-size-adjust: 100%`, readable line lengths via container sizes.
-
-## Usage guidelines
-
-- **Composition**: Build new components by composing primitives rather than duplicating styles.
-- **Client boundaries**: Keep primitives as Server Components. Only mark components as `"use client"` if they require state, event handlers, or browser APIs. Keep them small and leaf-level.
-- **Tailwind first**: Use utilities with token colors; avoid hardcoded hex values unless they are part of a token definition.
-- **Borders**: Use `hairline` (thin `var(--line)`) for subtle separation and `hairline-strong` for stronger emphasis.
-- **Surfaces**: Use `Card` variants (`default`, `raised`, `subtle`, `outline`) so tone-aware borders and backgrounds stay consistent.
-- **Section color**: Wrap each content section in `.section-shell tone-blue`. Keep the blue accent across the hero and all content sections; use `--tone-blue-2` only for same-hue gradient endpoints. Section shells are flat wrappers: borders, backgrounds, and elevation belong to cards only.
-- **Purposeful effects**: Glows, gradients, and motion should reinforce hierarchy or interaction. Avoid stacking multiple ambient animations on one element, and keep body copy on solid surfaces.
-
-## Demo
-
-A live token and component showcase is available at `/design-system`. It is not indexed by robots (see page metadata) and is intended for development/review only.
+- Focus styles are global (`:focus-visible`). Do not remove outlines or restyle them per component.
+- One `h1` per page and no skipped heading levels.
+- Main touch targets are at least 44px tall on small screens.
+- Decorative artwork is `aria-hidden`.

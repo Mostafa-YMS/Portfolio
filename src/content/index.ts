@@ -1,7 +1,9 @@
-export { profile } from "./profile";
-export { experiences } from "./experience";
-export { projects } from "./projects";
-export { skills } from "./skills";
-export { education, certifications } from "./education";
 export { contactMethods, externalLinks, resumeMetadata } from "./contact";
-export * from "./types";
+export { certifications, education } from "./education";
+export { experiences } from "./experience";
+export { engineeringHighlights } from "./highlights";
+export { availabilityLabels, categoryLabels, locationTypeLabels } from "./labels";
+export { profile } from "./profile";
+export { projects } from "./projects";
+export { skillGroups, skills } from "./skills";
+export type * from "./types";

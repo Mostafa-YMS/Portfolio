@@ -1,15 +1,4 @@
-export type EngineeringHighlight = {
-  id: string;
-  title: string;
-  problem: string;
-  constraints?: string[];
-  approach: string;
-  tradeoffs?: string[];
-  outcome?: string;
-  technologies: string[];
-  draft: boolean;
-  verified: boolean;
-};
+import type { EngineeringHighlight } from "./types";
 
 export const engineeringHighlights: EngineeringHighlight[] = [
   {
@@ -27,7 +16,6 @@ export const engineeringHighlights: EngineeringHighlight[] = [
       "Direction-sensitive styling needs to stay consistent with shared component rules and design tokens.",
     ],
     technologies: ["React", "Next.js", "TypeScript", "next-intl", "RTL/LTR"],
-    draft: false,
     verified: true,
   },
   {
@@ -45,7 +33,6 @@ export const engineeringHighlights: EngineeringHighlight[] = [
       "Optimistic UI can improve perceived responsiveness, but it must be coordinated carefully with server-backed state and error handling.",
     ],
     technologies: ["React", "Next.js", "TypeScript", "Zustand", "React Query", "Drag-and-Drop"],
-    draft: false,
     verified: true,
   },
   {
@@ -63,7 +50,6 @@ export const engineeringHighlights: EngineeringHighlight[] = [
       "Frequent updates improve perceived responsiveness but require deliberate state and rendering boundaries.",
     ],
     technologies: ["React", "Next.js", "TypeScript", "Server-Sent Events"],
-    draft: false,
     verified: true,
   },
   {
@@ -81,7 +67,6 @@ export const engineeringHighlights: EngineeringHighlight[] = [
       "Changes across application layers require coordination between user-facing workflows, backend behavior, and release processes.",
     ],
     technologies: ["React", "Next.js", "TypeScript", "Node.js", "SaaS", "Shell Scripting"],
-    draft: false,
     verified: true,
   },
 ];
